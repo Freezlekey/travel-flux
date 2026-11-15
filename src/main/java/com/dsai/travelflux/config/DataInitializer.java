@@ -26,10 +26,10 @@ public class DataInitializer {
                         "Hotel Mediterráneo",
                         "Guardamar del Segura, España",
                         4,
-                        "Hotel cerca de la playa, ideal para disfrutar del Mediterráneo.",
-                        "Un alojamiento de ambiente mediterráneo.",
+                        "Alojamiento vacacional cerca de la costa de Alicante, pensado para combinar la playa con una visita a Guardamar del Segura. Cuenta con habitaciones cómodas y zonas comunes para descansar después de recorrer la localidad.",
+                        "El Hotel Mediterráneo forma parte de la oferta turística de Guardamar del Segura, localidad conocida por sus playas y su entorno mediterráneo. Su propuesta se orienta a quienes buscan alojarse cerca del mar y tener a mano los servicios y lugares de interés de la zona.",
                         "https://cf.bstatic.com/xdata/images/hotel/max1024x768/113213458.jpg?k=928244b7215871dc936d389ac06370089205c2f202596689d306fb72b5a4b044&o=",
-                        "Popular por su ubicación cerca de la playa.",
+                        "Atrae a viajeros que quieren alojarse cerca del mar. Su ubicación, las zonas comunes y los servicios para estancias vacacionales también lo hacen adecuado para viajes en pareja o en familia.",
                         ""
                 ));
 
@@ -37,10 +37,10 @@ public class DataInitializer {
                         "Hotel Costa Azul",
                         "Palma de Mallorca, España",
                         4,
-                        "Hotel situado en el Paseo Marítimo de Palma.",
-                        "Un hotel conocido por su ubicación en Mallorca.",
+                        "Hotel de cuatro estrellas frente al Paseo Marítimo de Palma de Mallorca, con vistas al puerto y a la bahía. Ofrece habitaciones con distintas orientaciones y servicios para disfrutar de una estancia urbana junto al mar.",
+                        "El Hotel Costa Azul forma parte de la oferta turística de Palma y se encuentra frente al Paseo Marítimo, junto al puerto. Su ambiente mediterráneo y su proximidad al mar permiten acceder cómodamente a distintas zonas de la ciudad.",
                         "https://cf.bstatic.com/xdata/images/hotel/max1024x768/349430367.jpg?k=79b8fc30fda81e17df2953a1cfca82c04754020027d24cff2eeb66f3eccc490e&o=",
-                        "Popular por sus instalaciones y su ubicación.",
+                        "Destaca por su ubicación frente al mar y sus vistas a la bahía de Palma. La piscina, el gimnasio, la sauna y el aparcamiento complementan la estancia.",
                         "https://www.hotelcostaazul.es/"
                 ));
 
@@ -48,10 +48,10 @@ public class DataInitializer {
                         "The Plaza Hotel",
                         "Nueva York, Estados Unidos",
                         5,
-                        "Hotel emblemático situado en Nueva York.",
-                        "Un hotel histórico de lujo.",
+                        "Hotel de lujo de cinco estrellas en Fifth Avenue, junto a Central Park South. Sus habitaciones y suites, espacios para eventos y servicios de bienestar se encuentran en pleno corazón de Manhattan.",
+                        "The Plaza Hotel forma parte de la historia hotelera de Nueva York. Su edificio actual abrió sus puertas en 1907 y, desde entonces, el hotel ha estado ligado a la vida social y cultural de la ciudad.",
                         "https://cdn.kiwicollection.com/media/property/PR006187/xl/006187-01-The%20Plaza%20aerial-at%20The%20Plaza%20Hotel.jpg?cb=1762195840",
-                        "Popular por su historia y su categoría.",
+                        "Es conocido por su arquitectura histórica, sus espacios elegantes y su ubicación junto a Central Park. También ha aparecido en películas y otros acontecimientos culturales de Nueva York.",
                         "https://www.theplazany.com/"
                 ));
 
@@ -59,21 +59,21 @@ public class DataInitializer {
                         "Hotel Imperial",
                         "Viena, Austria",
                         5,
-                        "Hotel histórico de lujo en Viena.",
-                        "Un establecimiento tradicional de la capital austríaca.",
+                        "Hotel de lujo de cinco estrellas en la Ringstrasse, en el centro de Viena. Conserva interiores de estilo imperial y ofrece habitaciones y suites con servicios orientados a una estancia especial.",
+                        "El Hotel Imperial ocupa un palacio del siglo XIX que fue residencia del duque Philipp de Württemberg. Convertido en hotel, abrió sus puertas en 1873 con motivo de la Exposición Universal de Viena y mantiene su carácter histórico hasta hoy.",
                         "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/21/71/21/11/the-hotel-imperial-is.jpg?w=900&h=500&s=1",
-                        "Popular por su arquitectura y su historia.",
-                        "https://www.marriott.com/"
+                        "Su arquitectura imperial, sus interiores históricos y su ubicación céntrica atraen a quienes buscan una estancia con historia. El hotel combina esos espacios con restaurantes y servicios actuales.",
+                        "https://www.marriott.com/en-us/hotels/vieil-hotel-imperial-a-luxury-collection-hotel-vienna/overview/"
                 ));
 
                 hotelRepository.save(new Hotel(
                         "Hotel Mar",
                         "Ibiza, España",
                         3,
-                        "Alojamiento turístico en Ibiza.",
-                        "Hotel orientado a disfrutar de las vacaciones en la isla.",
+                        "Complejo vacacional de tres estrellas en la bahía de San Antonio, Ibiza. Reúne dos edificios junto al mar, con piscinas para adultos y niños, restaurante, bar y actividades para los huéspedes.",
+                        "El complejo azuLine Hotel Mar Amantis está formado por Mar Amantis, en primera línea de playa, y Mar Amantis II, situado a unos 50 metros. Ambos edificios comparten instalaciones y servicios para las vacaciones en la isla.",
                         "https://cf.bstatic.com/xdata/images/hotel/max1024x768/711925671.jpg?k=4d9a54c9c83b6d57070ebedd597cbc21bef776f9518f8406bd684d92eb0b6874&o=",
-                        "Popular por sus piscinas y servicios.",
+                        "Su ubicación en la bahía y las instalaciones compartidas lo convierten en una opción práctica para vacaciones familiares junto al mar. Cuenta con piscinas, actividades y servicios para distintas edades.",
                         "https://www.azulinehotels.com/"
                 ));
 
@@ -81,10 +81,10 @@ public class DataInitializer {
                         "Grand Hotel Central",
                         "Barcelona, España",
                         5,
-                        "Hotel situado en el centro de Barcelona.",
-                        "Hotel urbano con vistas y servicios de lujo.",
+                        "Hotel de cinco estrellas en Via Laietana, entre el Barrio Gótico y El Born. Combina un edificio histórico con habitaciones contemporáneas, una terraza panorámica y piscina en la azotea.",
+                        "El Grand Hotel Central ocupa un edificio de la década de 1920 en el centro de Barcelona. Tras una renovación y reapertura en 2024, conserva elementos de su historia y los combina con espacios y servicios actuales.",
                         "https://www.thehotelguru.com/_images/22/c5/22c5b1af40dedb5dfa0d802a75aafa81/s1654x900.jpg",
-                        "Popular por su ubicación y su piscina.",
+                        "Destaca por su ubicación entre barrios históricos y por su terraza con piscina infinita y vistas panorámicas de Barcelona. También ofrece restaurante, bares y espacios de bienestar.",
                         "https://www.grandhotelcentral.com/"
                 ));
 
@@ -92,10 +92,10 @@ public class DataInitializer {
                         "Eurostars Hotel Real",
                         "Santander, España",
                         5,
-                        "Hotel histórico con vistas a la bahía de Santander.",
-                        "Un establecimiento emblemático de la ciudad.",
+                        "Hotel histórico de cinco estrellas en una colina frente a la bahía de Santander, cerca de la Playa de los Peligros. Sus habitaciones exteriores, jardines y terrazas aprovechan las vistas al mar.",
+                        "El Eurostars Hotel Real abrió sus puertas en 1917 y forma parte de la historia de Santander. Su arquitectura clásica y su ubicación entre el centro histórico y El Sardinero reflejan la tradición turística de la ciudad.",
                         "https://cf.bstatic.com/xdata/images/hotel/max1024x768/151815986.jpg?k=adf8299e66f223ab1778d986fcbfa96f45109e37686e3c0464159d55c987b524&o=",
-                        "Popular por su arquitectura y sus vistas.",
+                        "Es conocido por su arquitectura clásica, sus vistas a la bahía y sus espacios gastronómicos. El hotel combina el estilo histórico con instalaciones actuales para estancias y eventos.",
                         "https://www.eurostarshotels.com/"
                 ));
 
@@ -103,11 +103,11 @@ public class DataInitializer {
                         "The Palace, a Luxury Collection Hotel",
                         "Madrid, España",
                         5,
-                        "Hotel histórico situado en Madrid.",
-                        "Un establecimiento clásico de lujo.",
+                        "Hotel de lujo de cinco estrellas frente a la Fuente de Neptuno, en el centro histórico de Madrid. Sus habitaciones, espacios gastronómicos y salones se encuentran cerca del Prado, el Thyssen-Bornemisza y el Reina Sofía.",
+                        "The Palace abrió sus puertas en 1912 y forma parte de la vida cultural de Madrid. Tras una renovación, combina su fachada clásica y su cúpula histórica de vidrieras con un diseño y servicios contemporáneos.",
                         "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/34/5a/4d/21/facade-of-the-palace.jpg?w=900&h=500&s=1",
-                        "Popular por su historia y ubicación.",
-                        "https://www.marriott.com/"
+                        "Su ubicación en el Triángulo del Arte, su arquitectura clásica y la cúpula de vidrieras son algunos de sus rasgos más reconocibles. También dispone de espacios para gastronomía, reuniones y eventos.",
+                        "https://www.thepalacehotelmadrid.com/"
                 ));
             }
 

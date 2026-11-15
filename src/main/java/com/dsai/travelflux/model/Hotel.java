@@ -1,6 +1,7 @@
 package com.dsai.travelflux.model;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.Column;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -15,9 +16,12 @@ public class Hotel {
     private String nombre;
     private String ubicacion;
     private int estrellas;
+    @Column(length = 2000)
     private String descripcion;
+    @Column(length = 2000)
     private String historia;
     private String imagenUrl;
+    @Column(length = 2000)
     private String popularidad;
     private String urlOficial;
 
