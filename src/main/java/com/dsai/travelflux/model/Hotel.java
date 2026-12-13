@@ -5,6 +5,13 @@ import jakarta.persistence.Column;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.JoinColumn;
+import java.time.LocalDate;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 @Entity
 public class Hotel {
@@ -23,7 +30,15 @@ public class Hotel {
     private String imagenUrl;
     @Column(length = 2000)
     private String popularidad;
+    @Column(length = 2048)
     private String urlOficial;
+    private LocalDate fechaPublicacion = LocalDate.now();
+
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(name = "hotel_tipo_descanso",
+            joinColumns = @JoinColumn(name = "hotel_id"),
+            inverseJoinColumns = @JoinColumn(name = "tipo_descanso_id"))
+    private Set<TipoDescanso> tiposDescanso = new LinkedHashSet<>();
 
     public Hotel() {
     }
@@ -112,4 +127,9 @@ public class Hotel {
     public void setUrlOficial(String urlOficial) {
         this.urlOficial = urlOficial;
     }
+
+    public LocalDate getFechaPublicacion() { return fechaPublicacion; }
+    public void setFechaPublicacion(LocalDate fechaPublicacion) { this.fechaPublicacion = fechaPublicacion; }
+    public Set<TipoDescanso> getTiposDescanso() { return tiposDescanso; }
+    public void setTiposDescanso(Set<TipoDescanso> tiposDescanso) { this.tiposDescanso = tiposDescanso; }
 }

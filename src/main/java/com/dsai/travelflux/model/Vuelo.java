@@ -4,6 +4,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import java.time.LocalDate;
 
 @Entity
 public class Vuelo {
@@ -22,6 +23,7 @@ public class Vuelo {
     private String codigoOrigen;
     private String codigoDestino;
     private String imagenUrl;
+    private LocalDate fechaPublicacion = LocalDate.now();
 
     public Vuelo() {
     }
@@ -130,4 +132,7 @@ public class Vuelo {
     public void setImagenUrl(String imagenUrl) {
         this.imagenUrl = imagenUrl;
     }
+
+    public LocalDate getFechaPublicacion() { return fechaPublicacion; }
+    public void setFechaPublicacion(LocalDate fechaPublicacion) { this.fechaPublicacion = fechaPublicacion; }
 }

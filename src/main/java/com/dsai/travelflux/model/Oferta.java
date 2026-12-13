@@ -6,6 +6,11 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.FetchType;
+import java.time.LocalDate;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 @Entity
 public class Oferta {
@@ -27,6 +32,10 @@ public class Oferta {
     @JoinColumn(name = "vuelo_id")
     private Vuelo vuelo;
     private String imagenUrl;
+    private LocalDate fechaPublicacion = LocalDate.now();
+
+    @ManyToMany(fetch = FetchType.EAGER)
+    private Set<TipoDescanso> tiposDescanso = new LinkedHashSet<>();
 
     public Oferta() {
     }
@@ -118,4 +127,9 @@ public class Oferta {
     public void setImagenUrl(String imagenUrl) {
         this.imagenUrl = imagenUrl;
     }
+
+    public LocalDate getFechaPublicacion() { return fechaPublicacion; }
+    public void setFechaPublicacion(LocalDate fechaPublicacion) { this.fechaPublicacion = fechaPublicacion; }
+    public Set<TipoDescanso> getTiposDescanso() { return tiposDescanso; }
+    public void setTiposDescanso(Set<TipoDescanso> tiposDescanso) { this.tiposDescanso = tiposDescanso; }
 }
