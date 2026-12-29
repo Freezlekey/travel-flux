@@ -6,6 +6,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.mock.web.MockMultipartFile;
+import com.dsai.travelflux.service.ImageStorageService;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +24,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
@@ -34,6 +39,7 @@ class TravelFluxApplicationTests {
     @Autowired private HotelRepository hotelRepository;
     @Autowired private VueloRepository vueloRepository;
     @Autowired private OfertaRepository ofertaRepository;
+    @Autowired private ImageStorageService imageStorage;
 
     @Test
     void contextLoads() {
@@ -51,6 +57,24 @@ class TravelFluxApplicationTests {
 
         Assertions.assertEquals(8, objectMapper.readTree(hoteles).size());
         Assertions.assertEquals(4, objectMapper.readTree(vuelos).size());
+    }
+
+    @Test
+    void hotelCreationRejectsNonImageBeforeSavingDatabaseRecord() throws Exception {
+        long countBefore = hotelRepository.count();
+        MockMultipartFile data = new MockMultipartFile("datos", "", "application/json", "{\"nombre\":\"Invalid image test\",\"ubicacion\":\"Madrid\",\"estrellas\":3,\"descripcion\":\"Description\",\"historia\":\"History\",\"popularidad\":\"Popular\",\"urlOficial\":\"\",\"tiposDescansoIds\":[]}".getBytes());
+        MockMultipartFile image = new MockMultipartFile("imagen", "not-image.jpg", "image/jpeg", "not an image".getBytes());
+
+        mockMvc.perform(multipart("/api/hoteles").file(data).file(image))
+                .andExpect(status().isBadRequest());
+
+        Assertions.assertEquals(countBefore, hotelRepository.count());
+    }
+
+    @Test
+    void seededCatalogEntriesHaveDistinctPublicationDates() {
+        Assertions.assertEquals(8, hotelRepository.findAll().stream().map(Hotel::getFechaPublicacion).distinct().count());
+        Assertions.assertEquals(4, vueloRepository.findAll().stream().map(Vuelo::getFechaPublicacion).distinct().count());
     }
 
     @Test
@@ -87,6 +111,9 @@ class TravelFluxApplicationTests {
     @Transactional
     void deletingHotelAlsoDeletesItsRelatedOffers() throws Exception {
         Hotel hotel = hotelRepository.save(new Hotel("Test Hotel", "Test City", 3, "Description", "History", null, "Popular", ""));
+        String imageUrl = imageStorage.store(new MockMultipartFile("imagen", "test.png", "image/png", new byte[]{(byte) 0x89, 'P', 'N', 'G', 13, 10, 26, 10}), "hotel", hotel.getId());
+        hotel.setImagenUrl(imageUrl);
+        hotelRepository.saveAndFlush(hotel);
         Vuelo flight = vueloRepository.findAll().get(0);
         Oferta offer = ofertaRepository.save(new Oferta("Test City", 10, "2026-01-01", "2026-01-31", "Test offer", hotel, flight, null));
 
@@ -94,6 +121,7 @@ class TravelFluxApplicationTests {
 
         Assertions.assertFalse(hotelRepository.existsById(hotel.getId()));
         Assertions.assertFalse(ofertaRepository.existsById(offer.getId()));
+        Assertions.assertFalse(Files.exists(Path.of("uploads/hotel-" + hotel.getId() + ".png")));
     }
 
     @Test

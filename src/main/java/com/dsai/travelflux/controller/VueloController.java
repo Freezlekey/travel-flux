@@ -67,8 +67,9 @@ public class VueloController {
     })
     @PostMapping(consumes = org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
+    @Transactional
     public Vuelo crearVuelo(@RequestPart("datos") VueloForm form, @RequestPart(value = "imagen", required = false) MultipartFile imagen) {
-        if (imagen == null || imagen.isEmpty()) throw new org.springframework.web.server.ResponseStatusException(HttpStatus.BAD_REQUEST, "La imagen es obligatoria.");
+        imageStorage.validate(imagen);
         Vuelo vuelo = desdeFormulario(form);
         vuelo.setImagenUrl(null);
         vuelo = vueloRepository.save(vuelo);
@@ -91,16 +92,19 @@ public class VueloController {
 
         Vuelo vuelo = vueloRepository.findById(id)
                 .orElseThrow(() -> new VueloNotFoundException(id));
+        if (imagen != null && !imagen.isEmpty()) imageStorage.validate(imagen);
 
         Vuelo v = desdeFormulario(vueloActualizado);
         vuelo.setOrigen(v.getOrigen()); vuelo.setDestino(v.getDestino()); vuelo.setPaisOrigen(v.getPaisOrigen());
         vuelo.setPaisDestino(v.getPaisDestino()); vuelo.setDuracion(v.getDuracion()); vuelo.setTipo(v.getTipo());
         vuelo.setAerolineas(v.getAerolineas()); vuelo.setCodigoOrigen(v.getCodigoOrigen()); vuelo.setCodigoDestino(v.getCodigoDestino());
         if (vueloActualizado.fechaPublicacion() != null) vuelo.setFechaPublicacion(vueloActualizado.fechaPublicacion());
+        String oldImage = vuelo.getImagenUrl();
         String ruta = imageStorage.store(imagen, "vuelo", id);
         if (ruta != null) vuelo.setImagenUrl(ruta);
-
-        return vueloRepository.save(vuelo);
+        Vuelo saved = vueloRepository.save(vuelo);
+        if (ruta != null && !ruta.equals(oldImage)) imageStorage.delete(oldImage);
+        return saved;
     }
 
     // DELETE
@@ -117,7 +121,10 @@ public class VueloController {
         Vuelo vuelo = vueloRepository.findById(id)
                 .orElseThrow(() -> new VueloNotFoundException(id));
 
-        ofertaRepository.deleteAll(ofertaRepository.findAllByVuelo_Id(id));
+        List<com.dsai.travelflux.model.Oferta> relatedOffers = ofertaRepository.findAllByVuelo_Id(id);
+        relatedOffers.forEach(oferta -> imageStorage.delete(oferta.getImagenUrl()));
+        ofertaRepository.deleteAll(relatedOffers);
+        imageStorage.delete(vuelo.getImagenUrl());
         vueloRepository.delete(vuelo);
     }
 

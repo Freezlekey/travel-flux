@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Link, NavLink, Route, Routes, useNavigate, useParams } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, NavLink, Route, Routes, useParams } from 'react-router-dom';
 
 const API = { hotels: '/api/hoteles', flights: '/api/vuelos', offers: '/api/ofertas', types: '/api/tipos-descanso' };
 const CONFIG = {
@@ -10,6 +10,11 @@ const CONFIG = {
 };
 const titleOf = (item, kind) => kind === 'hotels' ? item.nombre : kind === 'flights' ? `${item.origen} → ${item.destino}` : kind === 'offers' ? `Viaje a ${item.destino}` : item.nombre;
 const imageSource = (path) => path ? (path.startsWith('/') ? path : `/${path}`) : '';
+const formatDate = (value) => {
+  if (!value) return '—';
+  const date = new Date(`${value}T00:00:00`);
+  return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat('es-ES').format(date);
+};
 async function request(url, options) {
   const res = await fetch(url, options);
   if (!res.ok) { const msg = await res.text(); throw new Error(msg || `Error ${res.status}`); }
@@ -17,7 +22,7 @@ async function request(url, options) {
 }
 function useCollection(key, reload = 0) {
   const [data,setData] = useState([]); const [error,setError] = useState('');
-  useEffect(() => { request(API[key]).then(setData).catch(e=>setError(e.message)); }, [key,reload]);
+  useEffect(() => { let active=true; setError(''); request(API[key]).then(rows=>{if(active)setData(rows);}).catch(e=>{if(active){setData([]);setError(e.message);}}); return ()=>{active=false;}; }, [key,reload]);
   return { data,error };
 }
 function Header() {
@@ -29,8 +34,8 @@ function Card({item,kind}) {
  return <article className="card"><Link to={path} className="cover">{item.imagenUrl?<img src={imageSource(item.imagenUrl)} alt={titleOf(item,kind)}/>:<div className="cover-placeholder">TravelFlux</div>}</Link><div className="card-info"><div className="eyebrow">{kind==='hotels'?`${'★'.repeat(item.estrellas||0)} · ${item.ubicacion}`:kind==='flights'?`${item.paisOrigen} · ${item.duracion}`:`${item.descuento}% de descuento`}</div><h3><Link to={path}>{titleOf(item,kind)}</Link></h3><p>{item.descripcion || (kind==='flights'?`${item.origen} → ${item.destino} · ${item.aerolineas}`:'Descubre más detalles de este viaje.')}</p>{item.tiposDescanso?.length>0&&<div className="chips">{item.tiposDescanso.map(t=><span key={t.id}>{t.nombre}</span>)}</div>}<Link className="text-link" to={path}>Ver detalles →</Link></div></article>;
 }
 function Home() {
- const [items,setItems]=useState({hotels:[],flights:[],offers:[]}); const [error,setError]=useState('');
- useEffect(()=>{ Promise.all([request(`${API.hotels}/novedades`),request(`${API.flights}/novedades`),request(`${API.offers}/novedades`)]).then(([hotels,flights,offers])=>setItems({hotels,flights,offers})).catch(e=>setError(e.message)); },[]);
+ const [items,setItems]=useState({hotels:[],flights:[],offers:[]});const [error,setError]=useState('');
+ useEffect(()=>{let active=true;Promise.all([request(`${API.hotels}/novedades`),request(`${API.flights}/novedades`),request(`${API.offers}/novedades`)]).then(([hotels,flights,offers])=>{if(active)setItems({hotels,flights,offers});}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};},[]);
  return <><section className="hero"><p className="eyebrow">Descubre TravelFlux</p><h1>Tu próximo viaje<br/><em>empieza aquí</em></h1><p>Hoteles con carácter, rutas que conectan y ofertas para hacer la maleta.</p><Link className="button light" to="/hoteles">Explorar destinos</Link></section>{error&&<Notice error={error}/>}<section className="section"><SectionTitle kicker="Lo último" title="Novedades para viajar"/><CatalogGrid items={items.hotels} kind="hotels"/><div className="center"><Link className="button outline" to="/hoteles">Ver todos los hoteles</Link></div></section><section className="section tinted"><SectionTitle kicker="Nuevas rutas" title="Vuelos destacados"/><CatalogGrid items={items.flights} kind="flights"/><div className="center"><Link className="button outline" to="/vuelos">Ver todos los vuelos</Link></div></section><section className="section"><SectionTitle kicker="Ideas para escapar" title="Ofertas especiales"/><CatalogGrid items={items.offers} kind="offers"/><div className="center"><Link className="button outline" to="/ofertas">Ver todas las ofertas</Link></div></section></>;
 }
 function SectionTitle({kicker,title}) { return <div className="section-title"><p className="eyebrow">{kicker}</p><h2>{title}</h2></div>; }
@@ -39,10 +44,11 @@ function Catalog({kind}) { const {data,error}=useCollection(kind); const cfg=CON
 function Notice({error}) { return <div className="notice">{error}</div>; }
 function Detail({kind}) {
  const {id}=useParams(); const [item,setItem]=useState(null); const [error,setError]=useState('');
- useEffect(()=>{request(`${API[kind]}/${id}`).then(setItem).catch(e=>setError(e.message));},[kind,id]);
- if(error)return <section className="section page"><Notice error="No se encontró el elemento solicitado."/><Link to="/">Volver al inicio</Link></section>;
+ const collectionPath=`/${kind==='hotels'?'hoteles':kind==='flights'?'vuelos':'ofertas'}`;
+ useEffect(()=>{let active=true;setItem(null);request(`${API[kind]}/${id}`).then(row=>{if(active)setItem(row);}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};},[kind,id]);
+ if(error)return <section className="section page"><Notice error="No se encontró el elemento solicitado."/><Link to={collectionPath}>← Volver a {CONFIG[kind].title.toLowerCase()}</Link></section>;
  if(!item)return <section className="section page">Cargando…</section>;
- return <section className="section page detail"><Link className="back" to="/">← Volver al inicio</Link><div className="detail-grid">{item.imagenUrl&&<img className="detail-image" src={imageSource(item.imagenUrl)} alt={titleOf(item,kind)}/>}<div><p className="eyebrow">{CONFIG[kind].singular}</p><h1>{titleOf(item,kind)}</h1>{kind==='hotels'?<><p>{item.ubicacion} · {'★'.repeat(item.estrellas||0)}</p><p>{item.descripcion}</p><h3>Historia</h3><p>{item.historia}</p><h3>¿Por qué destaca?</h3><p>{item.popularidad}</p>{item.tiposDescanso?.length>0&&<><h3>Tipos de descanso</h3><div className="chips">{item.tiposDescanso.map(t=><span key={t.id}>{t.nombre}</span>)}</div></>}{item.urlOficial&&<a className="button" href={item.urlOficial} target="_blank" rel="noreferrer">Web oficial</a>}</>:kind==='flights'?<><p className="route">{item.origen} → {item.destino}</p><p>{item.paisOrigen} → {item.paisDestino}</p><p>Duración: {item.duracion} · {item.tipo}</p><p>Aerolíneas: {item.aerolineas}</p></>:<><p>{item.descripcion}</p><p>Descuento: {item.descuento}%</p><p>Válida: {item.fechaInicio} — {item.fechaFin}</p><p>Hotel: {item.hotel?.nombre}</p><p>Vuelo: {item.vuelo?.origen} → {item.vuelo?.destino}</p>{item.tiposDescanso?.length>0&&<div className="chips">{item.tiposDescanso.map(t=><span key={t.id}>{t.nombre}</span>)}</div>}</>}</div></div></section>;
+ return <section className="section page detail"><Link className="back" to={collectionPath}>← Volver a {CONFIG[kind].title.toLowerCase()}</Link><div className="detail-grid">{item.imagenUrl&&<img className="detail-image" src={imageSource(item.imagenUrl)} alt={titleOf(item,kind)}/>}<div><p className="eyebrow">{CONFIG[kind].singular}</p><h1>{titleOf(item,kind)}</h1>{kind==='hotels'?<><p>{item.ubicacion} · {'★'.repeat(item.estrellas||0)}</p><p>Publicado: {formatDate(item.fechaPublicacion)}</p><p>{item.descripcion}</p><h3>Historia</h3><p>{item.historia}</p><h3>¿Por qué destaca?</h3><p>{item.popularidad}</p>{item.tiposDescanso?.length>0&&<><h3>Tipos de descanso</h3><div className="chips">{item.tiposDescanso.map(t=><span key={t.id}>{t.nombre}</span>)}</div></>}{item.urlOficial&&<a className="button" href={item.urlOficial} target="_blank" rel="noreferrer">Web oficial</a>}</>:kind==='flights'?<><p className="route">{item.origen} → {item.destino}</p><p>Publicado: {formatDate(item.fechaPublicacion)}</p><p>{item.paisOrigen} → {item.paisDestino}</p><p>Duración: {item.duracion} · {item.tipo}</p><p>Aerolíneas: {item.aerolineas}</p></>:<><p>{item.descripcion}</p><p>Descuento: {item.descuento}%</p><p>Válida: {formatDate(item.fechaInicio)} — {formatDate(item.fechaFin)}</p><p>Publicada: {formatDate(item.fechaPublicacion)}</p><p>Hotel: {item.hotel?.nombre}</p><p>Vuelo: {item.vuelo?.origen} → {item.vuelo?.destino}</p>{item.tiposDescanso?.length>0&&<div className="chips">{item.tiposDescanso.map(t=><span key={t.id}>{t.nombre}</span>)}</div>}</>}</div></div></section>;
 }
 function Admin() {
  const [tab,setTab]=useState('hotels'),[reload,setReload]=useState(0),[editing,setEditing]=useState(null),[notice,setNotice]=useState(''),[query,setQuery]=useState('');

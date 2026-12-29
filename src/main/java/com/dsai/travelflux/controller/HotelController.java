@@ -78,8 +78,9 @@ public class HotelController {
     })
     @PostMapping(consumes = org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
+    @Transactional
     public Hotel crearHotel(@RequestPart("datos") HotelForm form, @RequestPart(value = "imagen", required = false) MultipartFile imagen) {
-        requireImage(imagen);
+        imageStorage.validate(imagen);
         Hotel hotel = new Hotel(form.nombre(), form.ubicacion(), form.estrellas(), form.descripcion(), form.historia(), null, form.popularidad(), form.urlOficial());
         hotel.setFechaPublicacion(form.fechaPublicacion() == null ? LocalDate.now() : form.fechaPublicacion());
         hotel.setTiposDescanso(resolverTipos(form.tiposDescansoIds()));
@@ -103,16 +104,19 @@ public class HotelController {
 
         Hotel hotel = hotelRepository.findById(id)
                 .orElseThrow(() -> new HotelNotFoundException(id));
+        if (imagen != null && !imagen.isEmpty()) imageStorage.validate(imagen);
 
         hotel.setNombre(hotelActualizado.nombre()); hotel.setUbicacion(hotelActualizado.ubicacion());
         hotel.setEstrellas(hotelActualizado.estrellas()); hotel.setDescripcion(hotelActualizado.descripcion());
         hotel.setHistoria(hotelActualizado.historia()); hotel.setPopularidad(hotelActualizado.popularidad());
         hotel.setUrlOficial(hotelActualizado.urlOficial()); hotel.setTiposDescanso(resolverTipos(hotelActualizado.tiposDescansoIds()));
         if (hotelActualizado.fechaPublicacion() != null) hotel.setFechaPublicacion(hotelActualizado.fechaPublicacion());
+        String oldImage = hotel.getImagenUrl();
         String ruta = imageStorage.store(imagen, "hotel", id);
         if (ruta != null) hotel.setImagenUrl(ruta);
-
-        return hotelRepository.save(hotel);
+        Hotel saved = hotelRepository.save(hotel);
+        if (ruta != null && !ruta.equals(oldImage)) imageStorage.delete(oldImage);
+        return saved;
     }
 
     // DELETE
@@ -129,7 +133,10 @@ public class HotelController {
         Hotel hotel = hotelRepository.findById(id)
                 .orElseThrow(() -> new HotelNotFoundException(id));
 
-        ofertaRepository.deleteAll(ofertaRepository.findAllByHotel_Id(id));
+        List<com.dsai.travelflux.model.Oferta> relatedOffers = ofertaRepository.findAllByHotel_Id(id);
+        relatedOffers.forEach(oferta -> imageStorage.delete(oferta.getImagenUrl()));
+        ofertaRepository.deleteAll(relatedOffers);
+        imageStorage.delete(hotel.getImagenUrl());
         hotelRepository.delete(hotel);
     }
 
@@ -138,5 +145,4 @@ public class HotelController {
         return new java.util.LinkedHashSet<>(tipoRepository.findAllById(ids));
     }
 
-    private void requireImage(MultipartFile image) { if (image == null || image.isEmpty()) throw new org.springframework.web.server.ResponseStatusException(HttpStatus.BAD_REQUEST, "La imagen es obligatoria."); }
 }

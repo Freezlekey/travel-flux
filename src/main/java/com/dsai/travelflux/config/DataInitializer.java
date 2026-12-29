@@ -11,6 +11,8 @@ import com.dsai.travelflux.model.TipoDescanso;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import java.time.LocalDate;
+import java.util.Comparator;
 
 @Configuration
 public class DataInitializer {
@@ -23,8 +25,11 @@ public class DataInitializer {
             TipoDescansoRepository tipoRepository) {
 
         return args -> {
+            boolean initializeHotels = hotelRepository.count() == 0;
+            boolean initializeFlights = vueloRepository.count() == 0;
+            boolean initializeOffers = ofertaRepository.count() == 0;
 
-            if (hotelRepository.count() == 0) {
+            if (initializeHotels) {
                 hotelRepository.save(new Hotel(
                         "Hotel Mediterráneo",
                         "Guardamar del Segura, España",
@@ -114,7 +119,7 @@ public class DataInitializer {
                 ));
             }
 
-            if (vueloRepository.count() == 0) {
+            if (initializeFlights) {
                 vueloRepository.save(new Vuelo(
                         "Madrid", "Alicante",
                         "España", "España",
@@ -148,7 +153,7 @@ public class DataInitializer {
                 ));
             }
 
-            if (ofertaRepository.count() == 0) {
+            if (initializeOffers) {
 
                 Hotel hotelAlicante = hotelRepository.findAll().stream()
                         .filter(h -> h.getNombre().equals("Hotel Mediterráneo"))
@@ -220,6 +225,27 @@ public class DataInitializer {
                 o.getTiposDescanso().add(o.getDestino() != null && o.getDestino().equalsIgnoreCase("Roma") ? cultural : playa);
                 ofertaRepository.save(o);
             });
+            if (initializeHotels) {
+                var hotels = hotelRepository.findAll().stream().sorted(Comparator.comparing(Hotel::getId)).toList();
+                for (int i = 0; i < hotels.size(); i++) {
+                    hotels.get(i).setFechaPublicacion(LocalDate.of(2026, 11, 30).minusDays(i * 3L));
+                }
+                hotelRepository.saveAll(hotels);
+            }
+            if (initializeFlights) {
+                var flights = vueloRepository.findAll().stream().sorted(Comparator.comparing(Vuelo::getId)).toList();
+                for (int i = 0; i < flights.size(); i++) {
+                    flights.get(i).setFechaPublicacion(LocalDate.of(2026, 11, 29).minusDays(i * 5L));
+                }
+                vueloRepository.saveAll(flights);
+            }
+            if (initializeOffers) {
+                var offers = ofertaRepository.findAll().stream().sorted(Comparator.comparing(Oferta::getId)).toList();
+                for (int i = 0; i < offers.size(); i++) {
+                    offers.get(i).setFechaPublicacion(LocalDate.of(2026, 11, 28).minusDays(i * 7L));
+                }
+                ofertaRepository.saveAll(offers);
+            }
         };
     }
 }

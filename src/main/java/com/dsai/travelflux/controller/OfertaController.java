@@ -18,6 +18,7 @@ import java.util.Set;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -66,8 +67,9 @@ public class OfertaController {
     // Crear una oferta
     @PostMapping(consumes = org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
+    @Transactional
     public Oferta crearOferta(@RequestPart("datos") OfertaForm request, @RequestPart(value = "imagen", required = false) MultipartFile imagen) {
-        if (imagen == null || imagen.isEmpty()) throw new org.springframework.web.server.ResponseStatusException(HttpStatus.BAD_REQUEST, "La imagen es obligatoria.");
+        imageStorage.validate(imagen);
 
         Oferta oferta = new Oferta();
 
@@ -109,6 +111,7 @@ public class OfertaController {
                         HttpStatus.NOT_FOUND,
                         "Oferta no encontrada con ID: " + id
                 ));
+        if (imagen != null && !imagen.isEmpty()) imageStorage.validate(imagen);
 
         oferta.setDestino(request.destino());
         oferta.setDescuento(request.descuento());
@@ -130,9 +133,12 @@ public class OfertaController {
                                 new VueloNotFoundException(request.vueloId()))
         );
 
+        String oldImage = oferta.getImagenUrl();
         String ruta = imageStorage.store(imagen, "oferta", id);
         if (ruta != null) oferta.setImagenUrl(ruta);
-        return ofertaRepository.save(oferta);
+        Oferta saved = ofertaRepository.save(oferta);
+        if (ruta != null && !ruta.equals(oldImage)) imageStorage.delete(oldImage);
+        return saved;
     }
 
     // Eliminar una oferta
@@ -146,6 +152,7 @@ public class OfertaController {
                         "Oferta no encontrada con ID: " + id
                 ));
 
+        imageStorage.delete(oferta.getImagenUrl());
         ofertaRepository.delete(oferta);
     }
 

@@ -6,6 +6,11 @@ const root = dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   plugins: [react()],
   base: '/',
-  server: { proxy: { '/api': 'http://localhost:8080', '/uploads': 'http://localhost:8080' } },
+  server: {
+    proxy: {
+      '/api': 'http://localhost:8080',
+      '/uploads': 'http://localhost:8080'
+    }
+  },
   build: { outDir: resolve(root, '../src/main/resources/static'), emptyOutDir: false }
 });
